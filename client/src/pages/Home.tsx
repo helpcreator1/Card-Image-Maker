@@ -1,36 +1,138 @@
-import { Download } from "lucide-react";
+import { useState, useRef } from "react";
+import { Download, Upload, Image as ImageIcon } from "lucide-react";
 
-// Import the generated blank template image
-import templateImage from "../assets/images/blank-glass-template.png";
+// Using the exact image the user uploaded
+import originalImage from "@assets/{3EDB2E35-FA94-4C19-AA18-6D3D55B6B6DD}_1772257305054.png";
 
 export default function Home() {
+  const [badge, setBadge] = useState("HOT");
+  const [subtitle, setSubtitle] = useState("Trusted and\\nReliable");
+  const [title, setTitle] = useState("Surfshark VPN\\nAccount");
+  const [brand, setBrand] = useState("Ninjagamers");
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      setLogoUrl(url);
+    }
+  };
+
   return (
-    <div className="min-h-screen w-full bg-[#0a0a0a] text-white p-6 md:p-12 flex flex-col items-center justify-center font-sans">
-      <div className="max-w-2xl w-full text-center mb-12">
-        <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">
-          Your Blank Template
-        </h1>
-        <p className="text-lg text-neutral-400">
-          Here is the clean, pre-rendered template exactly like your reference image. The frosted glass card is completely blank so you can take this straight into Canva to add your own logo and text.
+    <div className="min-h-screen w-full bg-[#0a0a0a] text-white p-6 flex flex-col lg:flex-row gap-8 items-center justify-center font-sans">
+      
+      {/* Editor Controls */}
+      <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl">
+        <h1 className="text-2xl font-bold mb-2">Card Editor</h1>
+        <p className="text-sm text-neutral-400 mb-6">
+          I cannot magically erase text from a flattened image for Canva, but I built this editor so you can customize it right here! The glass layer below hides the original text.
         </p>
+
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-neutral-400 mb-1">Badge Text</label>
+            <input 
+              type="text" 
+              value={badge}
+              onChange={(e) => setBadge(e.target.value)}
+              className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-white transition-colors"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-neutral-400 mb-1">Subtitle</label>
+            <textarea 
+              value={subtitle}
+              onChange={(e) => setSubtitle(e.target.value)}
+              rows={2}
+              className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-white transition-colors resize-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-neutral-400 mb-1">Main Title</label>
+            <textarea 
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              rows={2}
+              className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-white transition-colors resize-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-neutral-400 mb-1">Brand Name (Bottom Right)</label>
+            <input 
+              type="text" 
+              value={brand}
+              onChange={(e) => setBrand(e.target.value)}
+              className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-white transition-colors"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-neutral-400 mb-1">Custom Logo</label>
+            <label className="flex items-center justify-center gap-2 w-full bg-neutral-800 border border-neutral-700 border-dashed rounded-lg px-3 py-4 text-sm cursor-pointer hover:bg-neutral-700 transition-colors">
+              <Upload size={16} />
+              <span>Upload new logo</span>
+              <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
+            </label>
+          </div>
+        </div>
       </div>
 
-      <div className="relative w-full max-w-lg aspect-square rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/10 mb-8 bg-black flex items-center justify-center">
-        <img 
-          src={templateImage} 
-          alt="Blank Glass Card Template" 
-          className="w-full h-full object-cover"
-        />
+      {/* Canvas Area */}
+      <div className="relative w-full max-w-lg aspect-square flex-shrink-0">
+        <div 
+          className="absolute inset-0 bg-cover bg-center rounded-3xl overflow-hidden shadow-2xl"
+          style={{ backgroundImage: `url(${originalImage})` }}
+        >
+          {/* Overlay Glass Card that matches the position of the original, to blur out the old text */}
+          <div className="absolute top-[22%] left-[10%] right-[8%] bottom-[25%] rounded-[1.5rem] bg-black/10 backdrop-blur-[24px] border border-white/20 shadow-xl overflow-hidden p-6 flex flex-col">
+            
+            <div className="flex justify-between items-start w-full">
+              {/* Top Left */}
+              <div className="flex flex-col items-start gap-4 z-10">
+                <div className="flex items-center gap-1.5 border border-white/30 rounded-full px-2 py-0.5 bg-white/5 backdrop-blur-md">
+                  <div className="w-1.5 h-1.5 rounded-full bg-white/80" />
+                  <span className="text-[10px] font-semibold tracking-wider">{badge}</span>
+                </div>
+                <div className="text-sm font-medium leading-tight text-white/90 whitespace-pre-line">
+                  {subtitle}
+                </div>
+              </div>
+
+              {/* Logo Area */}
+              <div className="z-10 w-24 h-24 rounded-full bg-teal-600 flex items-center justify-center shadow-lg overflow-hidden relative">
+                {logoUrl ? (
+                  <img src={logoUrl} alt="Logo" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="flex flex-col items-center">
+                    <span className="text-3xl font-black italic">S</span>
+                    <span className="text-[10px] font-bold mt-1">Surfshark</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Bottom Section */}
+            <div className="mt-auto flex justify-between items-end w-full z-10">
+              <div className="text-2xl font-bold leading-tight whitespace-pre-line drop-shadow-md">
+                {title}
+              </div>
+              
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold">{brand}</span>
+                <div className="w-2 h-3 rounded-sm bg-pink-400" />
+              </div>
+            </div>
+            
+            {/* Subtle gradient overlay to match original vibe */}
+            <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent pointer-events-none" />
+          </div>
+        </div>
       </div>
 
-      <a 
-        href={templateImage} 
-        download="glass-card-template.png"
-        className="flex items-center gap-3 bg-white text-black px-8 py-4 rounded-full font-bold text-lg hover:bg-neutral-200 transition-transform hover:scale-105 active:scale-95"
-      >
-        <Download size={22} />
-        Download Template for Canva
-      </a>
     </div>
   );
 }
