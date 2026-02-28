@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { Download, Upload, Image as ImageIcon } from "lucide-react";
+import html2canvas from "html2canvas";
 
 // Using the exact image the user uploaded
 import originalImage from "@assets/{3EDB2E35-FA94-4C19-AA18-6D3D55B6B6DD}_1772257305054.png";
@@ -10,6 +11,9 @@ export default function Home() {
   const [title, setTitle] = useState("Surfshark VPN\\nAccount");
   const [brand, setBrand] = useState("Ninjagamers");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -19,17 +23,40 @@ export default function Home() {
     }
   };
 
+  const handleDownload = async () => {
+    if (!cardRef.current) return;
+    
+    setIsDownloading(true);
+    try {
+      const canvas = await html2canvas(cardRef.current, {
+        useCORS: true,
+        scale: 2, // 2x scale for higher quality image
+        backgroundColor: null,
+      });
+      
+      const image = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.href = image;
+      link.download = "custom-product-card.png";
+      link.click();
+    } catch (error) {
+      console.error("Error saving image:", error);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen w-full bg-[#0a0a0a] text-white p-6 flex flex-col lg:flex-row gap-8 items-center justify-center font-sans">
       
       {/* Editor Controls */}
-      <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl">
+      <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl flex flex-col">
         <h1 className="text-2xl font-bold mb-2">Card Editor</h1>
         <p className="text-sm text-neutral-400 mb-6">
-          I cannot magically erase text from a flattened image for Canva, but I built this editor so you can customize it right here! The glass layer below hides the original text.
+          Customize your text and logo below. The glass layer hides the original text.
         </p>
 
-        <div className="space-y-4">
+        <div className="space-y-4 flex-grow">
           <div>
             <label className="block text-xs font-medium text-neutral-400 mb-1">Badge Text</label>
             <input 
@@ -79,11 +106,25 @@ export default function Home() {
             </label>
           </div>
         </div>
+
+        {/* Download Button added at the bottom of controls */}
+        <div className="pt-6 mt-4 border-t border-neutral-800">
+          <button 
+            onClick={handleDownload}
+            disabled={isDownloading}
+            className="w-full flex items-center justify-center gap-2 bg-white text-black px-6 py-3 rounded-xl font-bold hover:bg-neutral-200 transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Download size={20} />
+            {isDownloading ? "Generating Image..." : "Download Final Image"}
+          </button>
+        </div>
       </div>
 
       {/* Canvas Area */}
       <div className="relative w-full max-w-lg aspect-square flex-shrink-0">
+        {/* We attach the ref to this container so html2canvas captures the whole thing */}
         <div 
+          ref={cardRef}
           className="absolute inset-0 bg-cover bg-center rounded-3xl overflow-hidden shadow-2xl"
           style={{ backgroundImage: `url(${originalImage})` }}
         >
