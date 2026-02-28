@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { Download, Upload, Image as ImageIcon } from "lucide-react";
-import html2canvas from "html2canvas";
+import { toPng } from "html-to-image";
 
 // Using the exact image the user uploaded
 import originalImage from "@assets/{3EDB2E35-FA94-4C19-AA18-6D3D55B6B6DD}_1772257305054.png";
@@ -28,19 +28,20 @@ export default function Home() {
     
     setIsDownloading(true);
     try {
-      const canvas = await html2canvas(cardRef.current, {
-        useCORS: true,
-        scale: 2, // 2x scale for higher quality image
-        backgroundColor: null,
+      // html-to-image handles CSS and modern features much better than html2canvas
+      const dataUrl = await toPng(cardRef.current, {
+        quality: 1,
+        pixelRatio: 2, 
+        skipFonts: true, // prevents font loading CORS issues
       });
       
-      const image = canvas.toDataURL("image/png");
       const link = document.createElement("a");
-      link.href = image;
+      link.href = dataUrl;
       link.download = "custom-product-card.png";
       link.click();
     } catch (error) {
       console.error("Error saving image:", error);
+      alert("There was an issue generating the image. Please try again.");
     } finally {
       setIsDownloading(false);
     }
@@ -107,7 +108,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Download Button added at the bottom of controls */}
+        {/* Download Button */}
         <div className="pt-6 mt-4 border-t border-neutral-800">
           <button 
             onClick={handleDownload}
@@ -121,13 +122,20 @@ export default function Home() {
       </div>
 
       {/* Canvas Area */}
-      <div className="relative w-full max-w-lg aspect-square flex-shrink-0">
-        {/* We attach the ref to this container so html2canvas captures the whole thing */}
+      <div className="relative w-full max-w-lg aspect-square flex-shrink-0 flex items-center justify-center bg-black rounded-3xl p-4 shadow-2xl">
+        {/* We attach the ref to this inner container so html-to-image captures just the card */}
         <div 
           ref={cardRef}
-          className="absolute inset-0 bg-cover bg-center rounded-3xl overflow-hidden shadow-2xl"
-          style={{ backgroundImage: `url(${originalImage})` }}
+          className="relative w-full h-full rounded-[1.5rem] overflow-hidden"
         >
+          {/* Background image explicitly as an img tag rather than background-image for better rendering */}
+          <img 
+            src={originalImage} 
+            alt="Background" 
+            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+            crossOrigin="anonymous"
+          />
+
           {/* Overlay Glass Card that matches the position of the original, to blur out the old text */}
           <div className="absolute top-[22%] left-[10%] right-[8%] bottom-[25%] rounded-[1.5rem] bg-black/10 backdrop-blur-[24px] border border-white/20 shadow-xl overflow-hidden p-6 flex flex-col">
             
@@ -146,7 +154,7 @@ export default function Home() {
               {/* Logo Area */}
               <div className="z-10 w-24 h-24 rounded-full bg-teal-600 flex items-center justify-center shadow-lg overflow-hidden relative">
                 {logoUrl ? (
-                  <img src={logoUrl} alt="Logo" className="w-full h-full object-cover" />
+                  <img src={logoUrl} alt="Logo" className="w-full h-full object-cover" crossOrigin="anonymous" />
                 ) : (
                   <div className="flex flex-col items-center">
                     <span className="text-3xl font-black italic">S</span>
